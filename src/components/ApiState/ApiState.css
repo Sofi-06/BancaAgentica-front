@@ -1,0 +1,7 @@
+.api-state { display: grid; justify-items: center; gap: 10px; padding: 48px 24px; text-align: center; color: #163c2b; }
+.api-state p { margin: 0; max-width: 420px; color: #5d6f64; }
+.api-state--error strong { color: #8a2a18; }
+.api-state button { padding: 10px 20px; border: 0; border-radius: 999px; background: #2b6a4a; color: #fff; font: inherit; cursor: pointer; }
+.api-state__spinner { width: 28px; height: 28px; border: 3px solid #cfe1d4; border-top-color: #2b6a4a; border-radius: 50%; animation: api-spin .9s linear infinite; }
+@keyframes api-spin { to { transform: rotate(360deg); } }
+.action-error { margin: 8px 0 0; color: #8a2a18; font-size: 14px; }
