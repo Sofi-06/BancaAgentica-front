@@ -4,3 +4,5 @@
 .status-badge--pending .status-badge__dot { background: #e18416; }
 .status-badge--approved { background: #e4efe2; }
 @media (max-width: 600px) { .status-badge { padding: 5px 9px; font-size: 12px; } .status-badge__dot { width: 8px; height: 8px; } }
+.status-badge--rejected { background: #f6dcd8; color: #8a2a18; }
+.status-badge--rejected .status-badge__dot { background: #c9402a; }
