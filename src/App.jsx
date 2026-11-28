@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useCallback } from 'react'
+import { api, useApi } from './api.js'
 import { Route, Routes } from 'react-router-dom'
 import Navbar from './components/Navbar/Navbar.jsx'
 import Topbar from './components/Topbar/Topbar.jsx'
@@ -12,19 +13,25 @@ import ChatAgente from './pages/ChatAgente/ChatAgente.jsx'
 import NotFound from './pages/NotFound/NotFound.jsx'
 
 export default function App() {
-  const [approval, setApproval] = useState('pending')
+  const approvals = useApi('/approvals')
+  const pendingCount = approvals.data ? approvals.data.pending.length : 0
+  const decide = useCallback(async (id, decision) => {
+    await api(`/approvals/${id}/${decision === 'approved' ? 'approve' : 'reject'}`, { method: 'POST' })
+    const fresh = await api('/approvals')
+    approvals.setData(fresh)
+  }, [approvals.setData])
 
   return (
     <div className="app-shell">
-      <Navbar pendingCount={approval === 'pending' ? 1 : 0} />
+      <Navbar pendingCount={pendingCount} />
       <div className="app-main">
-        <Topbar pendingCount={approval === 'pending' ? 1 : 0} />
+        <Topbar pendingCount={pendingCount} />
         <main className="main-content" id="contenido">
           <Routes>
-            <Route path="/" element={<Home approval={approval} onApprovalChange={setApproval} />} />
+            <Route path="/" element={<Home approvals={approvals} onDecide={decide} />} />
             <Route path="/agentes" element={<Agentes />} />
             <Route path="/agentes/savings/chat" element={<ChatAgente />} />
-            <Route path="/aprobaciones" element={<Aprobaciones approval={approval} onApprovalChange={setApproval} />} />
+            <Route path="/aprobaciones" element={<Aprobaciones approvals={approvals} onDecide={decide} />} />
             <Route path="/presupuesto" element={<Presupuesto />} />
             <Route path="/actividad" element={<Actividad />} />
             <Route path="/configuracion" element={<Configuracion />} />
