@@ -1,0 +1,13 @@
+.settings-page { max-width: 830px; }
+.settings-page__card { padding-top: 8px; padding-bottom: 8px; }
+.settings-page__row { display: flex; align-items: center; gap: 17px; min-height: 88px; border-bottom: 1px solid #e8e5e0; }
+.settings-page__row:last-child { border-bottom: 0; }
+.settings-page__icon { display: grid; place-items: center; width: 48px; height: 48px; flex: 0 0 auto; border-radius: 15px; background: #e8eee8; color: #356149; }
+.settings-page__row div { display: grid; gap: 3px; }
+.settings-page__row strong { font-size: 16px; }
+.settings-page__row small { color: #777a74; font-size: 13px; }
+.settings-page__switch { width: 46px; height: 27px; flex: 0 0 auto; margin-left: auto; padding: 3px; border: 0; border-radius: 20px; background: #c5c8c0; transition: background .2s; }
+.settings-page__switch span { display: block; width: 21px; height: 21px; border-radius: 50%; background: #fff; transition: transform .2s; }
+.settings-page__switch--on { background: #5c8a69; }
+.settings-page__switch--on span { transform: translateX(19px); }
+@media (max-width: 600px) { .settings-page__row { gap: 11px; } .settings-page__row small { font-size: 12px; } }
