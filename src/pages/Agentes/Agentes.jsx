@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, BarChart3, CalendarDays, Check, ChevronRight, Clock3, MoreHorizontal, Plus, Settings2, Sparkles, X } from 'lucide-react'
 import FinanceIcon from '../../components/FinanceIcon/FinanceIcon.jsx'
 import StatusBadge from '../../components/StatusBadge/StatusBadge.jsx'
-import { agentProfiles } from '../../data/finance.js'
+import ApiState from '../../components/ApiState/ApiState.jsx'
+import { useApi } from '../../api.js'
 import './Agentes.css'
 
 function AgentCard({ agent, selected, onSelect }) {
@@ -15,6 +16,11 @@ function AgentCard({ agent, selected, onSelect }) {
 }
 
 export default function Agentes() {
+  const state = useApi('/agents')
+  return <ApiState state={state}>{(agentProfiles) => <AgentesView agentProfiles={agentProfiles} />}</ApiState>
+}
+
+function AgentesView({ agentProfiles }) {
   const [customAgents, setCustomAgents] = useState([])
   const [selectedId, setSelectedId] = useState('savings')
   const [showCreate, setShowCreate] = useState(false)
