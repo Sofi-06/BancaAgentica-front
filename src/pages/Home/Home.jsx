@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, BarChart3, Eye, EyeOff, MessageSquareText, PiggyBank, Send, TrendingUp, Wallet, X } from 'lucide-react'
 import AgentList from '../../components/AgentList/AgentList.jsx'
 import ActivityList from '../../components/ActivityList/ActivityList.jsx'
+import ApiState from '../../components/ApiState/ApiState.jsx'
+import { useApi } from '../../api.js'
 import ApprovalCard from '../../components/ApprovalCard/ApprovalCard.jsx'
 import './Home.css'
 
@@ -52,7 +54,12 @@ function QuickActionDialog({ action, onClose }) {
   )
 }
 
-export default function Home({ approval, onApprovalChange }) {
+export default function Home({ approvals, onDecide }) {
+  const home = useApi('/home')
+  return <ApiState state={approvals}>{(ap) => <ApiState state={home}>{(data) => <HomeView data={data} pending={ap.pending} onDecide={onDecide} />}</ApiState>}</ApiState>
+}
+
+function HomeView({ data, pending, onDecide }) {
   const [showBalance, setShowBalance] = useState(true)
   const [action, setAction] = useState(null)
 
@@ -80,9 +87,9 @@ export default function Home({ approval, onApprovalChange }) {
             <div className="quick-actions__grid">{actions.map(({ label, icon: Icon, action: kind, to }) => to ? <Link key={label} className="quick-actions__item surface" to={to}><Icon size={34} strokeWidth={2} /><span>{label}</span><span className="quick-actions__arrow"><ArrowRight size={20} /></span></Link> : <button key={label} className="quick-actions__item surface" type="button" onClick={() => setAction(kind)}><Icon size={34} strokeWidth={2} /><span>{label}</span><span className="quick-actions__arrow"><ArrowRight size={20} /></span></button>)}</div>
           </section>
 
-          <ApprovalCard approval={approval} onApprovalChange={onApprovalChange} />
+          <ApprovalCard pending={pending} onDecide={onDecide} />
         </div>
-        <div className="dashboard__right"><AgentList /><ActivityList /></div>
+        <div className="dashboard__right"><AgentList agents={data.agents} /><ActivityList activities={data.activities} /></div>
       </div>
       {action && <QuickActionDialog key={action} action={action} onClose={() => setAction(null)} />}
     </>
