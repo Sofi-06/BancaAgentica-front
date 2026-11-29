@@ -1,9 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { api } from '../../api.js'
 import { Link } from 'react-router-dom'
 import { ArrowRight, BarChart3, CalendarDays, Check, ChevronRight, Clock3, MoreHorizontal, Plus, Settings2, Sparkles, X } from 'lucide-react'
 import FinanceIcon from '../../components/FinanceIcon/FinanceIcon.jsx'
 import StatusBadge from '../../components/StatusBadge/StatusBadge.jsx'
-import { agentProfiles } from '../../data/finance.js'
 import './Agentes.css'
 
 function AgentCard({ agent, selected, onSelect }) {
@@ -15,13 +15,16 @@ function AgentCard({ agent, selected, onSelect }) {
 }
 
 export default function Agentes() {
+  const [remote, setRemote] = useState([])
   const [customAgents, setCustomAgents] = useState([])
   const [selectedId, setSelectedId] = useState('savings')
   const [showCreate, setShowCreate] = useState(false)
   const [showMenu, setShowMenu] = useState(false)
   const [detailInfo, setDetailInfo] = useState('')
-  const agents = [...agentProfiles, ...customAgents]
+  useEffect(() => { api('/api/front/agents').then(setRemote).catch(() => setRemote([])) }, [])
+  const agents = [...remote, ...customAgents]
   const selected = agents.find((item) => item.id === selectedId) || agents[0]
+  if (!selected) return <div className="agents-screen"><h2 className="page-title">Mis Agentes</h2><p className="page-subtitle">Cargando el equipo…</p></div>
 
   function createAgent(event) {
     event.preventDefault()
@@ -38,11 +41,11 @@ export default function Agentes() {
     <div className="agents-screen__titlebar"><h2 className="page-title">Mis Agentes</h2><button className="agents-screen__create" type="button" onClick={() => setShowCreate(true)}><Plus size={20} /> Crear nuevo agente</button></div>
     <div className="agents-screen__layout">
       <div className="agents-screen__left"><div className="agents-screen__cards">{agents.map((agent) => <AgentCard key={agent.id} agent={agent} selected={selected.id === agent.id} onSelect={() => { setSelectedId(agent.id); setShowMenu(false) }} />)}</div>
-        <div className="agents-screen__summary"><div className="agents-screen__summary-head"><h3>Resumen de tu equipo</h3><Link className="text-link" to="/actividad">Ver detalle <ArrowRight size={19} /></Link></div><div className="agents-screen__summary-pills"><span><Check size={18} /> 3 agentes activos</span><span><Clock3 size={18} /> 1 pendiente</span><span><FinanceIcon name="audit" tone="green" size="xs" /> 100% bajo control</span></div></div>
+        <div className="agents-screen__summary"><div className="agents-screen__summary-head"><h3>Resumen de tu equipo</h3><Link className="text-link" to="/actividad">Ver detalle <ArrowRight size={19} /></Link></div><div className="agents-screen__summary-pills"><span><Check size={18} /> {agents.filter((agent) => agent.status === 'Activo').length} activos</span><span><Clock3 size={18} /> {agents.filter((agent) => agent.status !== 'Activo').length} pendientes</span><span><FinanceIcon name="audit" tone="green" size="xs" /> Solo ahorro ejecuta reglas</span></div></div>
       </div>
-      <aside className="agent-detail surface"><div className="agent-detail__top"><FinanceIcon name={selected.icon} tone={selected.tone} size="lg" /><div><h3>{selected.name}</h3><StatusBadge tone={selected.status === 'Activo' ? 'active' : 'pending'}>{selected.status}</StatusBadge></div><div className="agent-detail__menu-wrap"><button className="agent-detail__menu-button" type="button" aria-label="Opciones del agente" aria-expanded={showMenu} onClick={() => setShowMenu(!showMenu)}><MoreHorizontal size={23} /></button>{showMenu && <div className="agent-detail__menu"><Link to="/agentes/savings/chat">Hablar con el agente <ArrowRight size={16} /></Link></div>}</div></div>
-        <div className="agent-detail__tags">{selected.tags.map((tag) => <span key={tag}>{tag}</span>)}</div><p className="agent-detail__description">{selected.detail}</p>
-        <div className="agent-detail__config"><h4>Configuración</h4><button type="button" onClick={() => setDetailInfo('Meta de ahorro: 20% de cada ingreso.')}><FinanceIcon name="target" tone="gray" size="xs" /><span>Meta de ahorro</span><strong>20% de cada ingreso</strong><ChevronRight size={19} /></button><button type="button" onClick={() => setDetailInfo('Límite mensual: $500.000 COP.')}><FinanceIcon name="budget" tone="gray" size="xs" /><span>Límite mensual</span><strong>$500.000 COP</strong><ChevronRight size={19} /></button><button type="button" onClick={() => setDetailInfo('Cuenta destino: Cuenta de ahorro Belo.')}><FinanceIcon name="payment" tone="gray" size="xs" /><span>Cuenta destino</span><strong>Cuenta de ahorro Belo</strong><ChevronRight size={19} /></button></div>
+      <aside className="agent-detail surface"><div className="agent-detail__top"><FinanceIcon name={selected.icon} tone={selected.tone} size="lg" /><div><h3>{selected.name}</h3><StatusBadge tone={selected.status === 'Activo' ? 'active' : 'pending'}>{selected.status}</StatusBadge></div><div className="agent-detail__menu-wrap"><button className="agent-detail__menu-button" type="button" aria-label="Opciones del agente" aria-expanded={showMenu} onClick={() => setShowMenu(!showMenu)}><MoreHorizontal size={23} /></button>{showMenu && <div className="agent-detail__menu">{selected.id === 'savings' ? <Link to="/agentes/savings/chat">Hablar con el agente <ArrowRight size={16} /></Link> : <span>El chat está en el agente de ahorro</span>}</div>}</div></div>
+        <div className="agent-detail__tags">{(selected.tags || []).map((tag) => <span key={tag}>{tag}</span>)}</div><p className="agent-detail__description">{selected.detail}</p>
+        <div className="agent-detail__config"><h4>Configuración</h4><button type="button" onClick={() => setDetailInfo(selected.alertDetail || 'Sin regla de aviso.')}><FinanceIcon name="target" tone="gray" size="xs" /><span>Aviso</span><strong>{selected.alertLabel || '—'}</strong><ChevronRight size={19} /></button><button type="button" onClick={() => setDetailInfo(selected.capDetail || 'Sin tope.')}><FinanceIcon name="budget" tone="gray" size="xs" /><span>Tope por propuesta</span><strong>{selected.capLabel || '—'}</strong><ChevronRight size={19} /></button><button type="button" onClick={() => setDetailInfo(selected.destinationDetail || 'Sin destino.')}><FinanceIcon name="payment" tone="gray" size="xs" /><span>Destino</span><strong>{selected.destination || '—'}</strong><ChevronRight size={19} /></button></div>
         <div className="agent-detail__notice"><Sparkles size={28} /><div><strong>Todo en orden ✦</strong><small>Tu agente está funcionando según tus reglas.</small></div><BarChart3 size={42} /></div>
         {detailInfo && <div className="agent-detail__info" role="status">{detailInfo}<button type="button" onClick={() => setDetailInfo('')} aria-label="Cerrar detalle"><X size={17} /></button></div>}
       </aside>

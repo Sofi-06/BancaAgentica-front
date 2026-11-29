@@ -1,11 +1,10 @@
 import { Link } from 'react-router-dom'
 import { ArrowRight, BarChart3, CreditCard, PiggyBank, ShieldCheck } from 'lucide-react'
-import { agents } from '../../data/dashboard.js'
 import './AgentList.css'
 
 const icons = { savings: PiggyBank, payment: CreditCard, audit: ShieldCheck, budget: BarChart3 }
 
-export default function AgentList({ full = false }) {
+export default function AgentList({ agents = [], full = false }) {
   return (
     <section className={`agent-list surface${full ? ' agent-list--full' : ''}`} aria-labelledby="agents-title">
       <div className="agent-list__heading"><h2 className="section-heading" id="agents-title">Tus agentes</h2>{!full && <Link className="text-link" to="/agentes">Ver todos <ArrowRight size={20} /></Link>}</div>
