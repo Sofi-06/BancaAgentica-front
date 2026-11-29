@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { NavLink } from 'react-router-dom'
-import { ArrowRight, Bot, ChartNoAxesColumnIncreasing, CheckSquare2, ChevronDown, House, Menu, PieChart, Settings2, Sparkles, X } from 'lucide-react'
+import { ArrowRight, Bot, ChartNoAxesColumnIncreasing, CheckSquare2, ChevronDown, House, Menu, PieChart, Settings2, Sparkles, Store, X } from 'lucide-react'
 import './Navbar.css'
 
 const links = [
@@ -8,6 +8,7 @@ const links = [
   { to: '/agentes', label: 'Mis Agentes', icon: Bot },
   { to: '/aprobaciones', label: 'Aprobaciones', icon: CheckSquare2, count: true },
   { to: '/presupuesto', label: 'Presupuesto', icon: PieChart },
+  { to: '/categorizar', label: 'Categorizar', icon: Store },
   { to: '/actividad', label: 'Actividad', icon: ChartNoAxesColumnIncreasing },
   { to: '/configuracion', label: 'Configuración', icon: Settings2 },
 ]

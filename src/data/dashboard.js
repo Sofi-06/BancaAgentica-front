@@ -1,12 +1,12 @@
 export const agents = [
-  { name: 'Savings Agent', description: 'Ahorrando para tus metas', status: 'Activo', tone: 'sage', icon: 'savings' },
-  { name: 'Payment Agent', description: 'Gestionando tus pagos', status: 'Pendiente', tone: 'peach', icon: 'payment' },
-  { name: 'Audit Agent', description: 'Monitoreando movimientos', status: 'Activo', tone: 'green', icon: 'audit' },
-  { name: 'Budget Agent', description: 'Organizando tu presupuesto', status: 'Activo', tone: 'blue', icon: 'budget' },
+  { name: 'Savings Agent', description: 'Propone ahorro y espera tu aprobación', status: 'Activo', tone: 'sage', icon: 'savings' },
+  { name: 'Payment Agent', description: 'Todavía no programa pagos', status: 'Pendiente', tone: 'peach', icon: 'payment' },
+  { name: 'Audit Agent', description: 'Todavía no revisa movimientos', status: 'Pendiente', tone: 'green', icon: 'audit' },
+  { name: 'Budget Agent', description: 'Todavía no organiza el presupuesto', status: 'Pendiente', tone: 'blue', icon: 'budget' },
 ]
 
 export const activities = [
-  { title: 'Ahorro automático', detail: '$300.000 COP', time: 'Hace 10 min', tone: 'sage', icon: 'up' },
-  { title: 'Pago de suscripción', detail: 'Netflix', time: 'Hace 1 h', tone: 'gray', icon: 'payment' },
-  { title: 'Ingreso recibido', detail: '$1.500.000 COP', time: 'Ayer', tone: 'peach', icon: 'down' },
+  { title: 'Propuesta de ahorro', detail: '$50.000 COP a Viaje', time: 'Hace 10 min', tone: 'sage', icon: 'up' },
+  { title: 'Suscripción ya hecha', detail: 'Netflix $38.900', time: 'Hace 1 h', tone: 'gray', icon: 'payment' },
+  { title: 'Saldo disponible', detail: '$1.250.000 COP', time: 'Hoy', tone: 'peach', icon: 'down' },
 ]

@@ -20,7 +20,9 @@ export default function Topbar({ pendingCount }) {
         ? { title: 'Hola, Sofía', subtitle: 'Aquí está tu equipo de agentes financieros.', greeting: true }
         : pathname === '/agentes/savings/chat'
           ? { title: 'Hola, Sofía', subtitle: 'Habla con tu agente y alcanza tus metas más rápido.', greeting: true }
-          : pathname === '/presupuesto'
+          : pathname === '/categorizar'
+            ? { title: 'Categorizar', subtitle: 'Tú dices a qué categoría pertenece cada comercio.' }
+            : pathname === '/presupuesto'
             ? { title: 'Hola, Sofía', greeting: true }
             : { title: 'Hola, Sofía', subtitle: 'Tu dinero, en buenas manos.', greeting: true }
   return (
