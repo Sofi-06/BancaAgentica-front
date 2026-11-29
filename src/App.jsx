@@ -70,7 +70,7 @@ function Dashboard({ user, onLogout, onSaveProfile }) {
           <Route path="/presupuesto" element={<Presupuesto />} />
           <Route path="/categorizar" element={<Categorizar />} />
           <Route path="/actividad" element={<Actividad />} />
-          <Route path="/configuracion" element={<Configuracion user={user} onLogout={onLogout} onSaveProfile={saveProfile} />} />
+          <Route path="/configuracion" element={<Configuracion user={user} onLogout={onLogout} onSaveProfile={onSaveProfile} />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
