@@ -9,7 +9,7 @@ const weekday = new Intl.DateTimeFormat('es-CO', { weekday: 'short' }).format(to
 const month = new Intl.DateTimeFormat('es-CO', { month: 'short' }).format(today)
 const date = `${capitalize(weekday)}, ${today.getDate()} de ${capitalize(month)}`
 
-export default function Topbar({ pendingCount }) {
+export default function Topbar({ pendingCount, user }) {
   const [showNotifications, setShowNotifications] = useState(false)
   const { pathname } = useLocation()
   const heading = pathname === '/aprobaciones'
@@ -17,12 +17,12 @@ export default function Topbar({ pendingCount }) {
     : pathname === '/actividad'
       ? { title: 'Actividad', subtitle: 'Todo lo que hicieron tus agentes.' }
       : pathname === '/agentes'
-        ? { title: 'Hola, Sofía', subtitle: 'Aquí está tu equipo de agentes financieros.', greeting: true }
+        ? { title: `Hola, ${user.name.split(' ')[0]}`, subtitle: 'Aquí está tu equipo de agentes financieros.', greeting: true }
         : pathname === '/agentes/savings/chat'
-          ? { title: 'Hola, Sofía', subtitle: 'Habla con tu agente y alcanza tus metas más rápido.', greeting: true }
+          ? { title: `Hola, ${user.name.split(' ')[0]}`, subtitle: 'Habla con tu agente y alcanza tus metas más rápido.', greeting: true }
           : pathname === '/presupuesto'
-            ? { title: 'Hola, Sofía', greeting: true }
-            : { title: 'Hola, Sofía', subtitle: 'Tu dinero, en buenas manos.', greeting: true }
+            ? { title: `Hola, ${user.name.split(' ')[0]}`, greeting: true }
+            : { title: `Hola, ${user.name.split(' ')[0]}`, subtitle: 'Tu dinero, en buenas manos.', greeting: true }
   return (
     <div className="topbar">
       <div className="topbar__greeting"><h1>{heading.title} {heading.greeting && <span aria-hidden="true">👋</span>}</h1>{heading.subtitle && <p>{heading.subtitle}</p>}</div>

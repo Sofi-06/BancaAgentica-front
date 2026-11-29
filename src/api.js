@@ -1,8 +1,18 @@
 import { useCallback, useEffect, useState } from 'react'
 
-// Backend de Fincrew (datos simulados). Se puede cambiar con VITE_API_URL al compilar.
-export const API_URL = (import.meta.env.VITE_API_URL || 'https://fincrew-b4u7.onrender.com/api/front').replace(/\/$/, '')
+// En desarrollo usa el backend local; el build usa Render. VITE_API_URL puede sobrescribir ambos.
+export const API_URL = (import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:3000/api/front' : 'https://fincrew-b4u7.onrender.com/api/front')).replace(/\/$/, '')
 const TIMEOUT_MS = 90000 // el plan gratis se duerme: la primera llamada puede tardar ~50 s
+
+export const getAuthToken = () => sessionStorage.getItem('fincrew_token') || localStorage.getItem('fincrew_token')
+export function saveAuthToken(token, remember) {
+  clearAuthToken()
+  ;(remember ? localStorage : sessionStorage).setItem('fincrew_token', token)
+}
+export function clearAuthToken() {
+  localStorage.removeItem('fincrew_token')
+  sessionStorage.removeItem('fincrew_token')
+}
 
 export async function api(path, options = {}) {
   const controller = new AbortController()
@@ -10,14 +20,21 @@ export async function api(path, options = {}) {
   try {
     const response = await fetch(`${API_URL}${path}`, {
       method: options.method || 'GET',
-      headers: options.body ? { 'content-type': 'application/json' } : undefined,
+      headers: {
+        ...(options.body ? { 'content-type': 'application/json' } : {}),
+        ...(getAuthToken() ? { authorization: `Bearer ${getAuthToken()}` } : {}),
+      },
       body: options.body ? JSON.stringify(options.body) : undefined,
       signal: controller.signal,
     })
     const text = await response.text()
     let data = null
     try { data = text ? JSON.parse(text) : null } catch { /* respuesta no JSON */ }
-    if (!response.ok) throw new Error(typeof data?.error === 'string' ? data.error : `Error ${response.status}`)
+    if (!response.ok) {
+      if (response.status === 401 && !path.startsWith('/auth/login')) window.dispatchEvent(new Event('fincrew:session-expired'))
+      if (response.status === 404 && path.startsWith('/auth/')) throw new Error('La API conectada aún no tiene el acceso publicado. Inicia el backend actualizado o despliega sus cambios.')
+      throw new Error(typeof data?.error === 'string' ? data.error : `Error ${response.status}`)
+    }
     return data
   } catch (error) {
     if (error.name === 'AbortError') throw new Error('El servidor tardó demasiado en responder.')

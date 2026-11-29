@@ -9,6 +9,10 @@ npm install
 npm run dev
 ```
 
+El inicio de sesión y el registro necesitan el backend local en `http://localhost:3000` durante el desarrollo. Las cuentas se guardan en la base SQLite del backend. Para usar otra URL, define `VITE_API_URL` con la base `/api/front` antes de iniciar Vite. El build de producción apunta a Render por defecto y requiere desplegar también la versión del backend que incluye las rutas de autenticación.
+
+La recuperación de contraseña funciona desde «¿Olvidaste tu contraseña?» si el backend tiene configurado SMTP y `FRONTEND_URL`. El correo lleva a `/restablecer-contrasena` para elegir una contraseña nueva. Consulta `fincrew/README.md` para configurar el envío.
+
 Para generar la versión de producción: `npm run build`.
 
 ## Organización
