@@ -1,26 +1,43 @@
-async function token() {
-  const saved = sessionStorage.getItem('fincrew-token')
-  if (saved) return saved
-  const res = await fetch('/api/front/auth/login', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ email: 'demo@fincrew.app', password: 'Demo1234' }),
-  })
-  const data = await res.json().catch(() => ({}))
-  if (!res.ok || !data.token) throw new Error(data.error || 'No pude entrar con la cuenta demo.')
-  sessionStorage.setItem('fincrew-token', data.token)
-  return data.token
+const TOKEN_KEY = 'fincrew_token'
+const configuredApi = import.meta.env.VITE_API_URL || ''
+const API_ORIGIN = configuredApi
+  ? configuredApi.replace(/\/api\/front\/?$/, '').replace(/\/$/, '')
+  : import.meta.env.DEV ? '' : 'https://fincrew-b4u7.onrender.com'
+
+export const getAuthToken = () => sessionStorage.getItem(TOKEN_KEY) || localStorage.getItem(TOKEN_KEY)
+
+export function saveAuthToken(token, remember) {
+  clearAuthToken()
+  ;(remember ? localStorage : sessionStorage).setItem(TOKEN_KEY, token)
+}
+
+export function clearAuthToken() {
+  localStorage.removeItem(TOKEN_KEY)
+  sessionStorage.removeItem(TOKEN_KEY)
 }
 
 export async function api(path, options = {}) {
-  const auth = await token()
-  const res = await fetch(path, {
+  const route = path.startsWith('/auth/') ? `/api/front${path}` : path
+  const url = `${API_ORIGIN}${route}`
+  const body = options.body === undefined ? undefined : typeof options.body === 'string' ? options.body : JSON.stringify(options.body)
+  const token = getAuthToken()
+  const response = await fetch(url, {
     ...options,
-    headers: { 'content-type': 'application/json', authorization: 'Bearer ' + auth, ...(options.headers || {}) },
+    body,
+    headers: {
+      ...(body ? { 'content-type': 'application/json' } : {}),
+      ...(token ? { authorization: `Bearer ${token}` } : {}),
+      ...(options.headers || {}),
+    },
   })
-  const data = await res.json().catch(() => ({}))
-  if (res.status === 401) sessionStorage.removeItem('fincrew-token')
-  if (!res.ok) throw new Error(typeof data.error === 'string' ? data.error : 'El agente no respondió.')
+  const data = await response.json().catch(() => ({}))
+  if (!response.ok) {
+    if (response.status === 401 && !route.endsWith('/auth/login')) {
+      clearAuthToken()
+      window.dispatchEvent(new Event('fincrew:session-expired'))
+    }
+    throw new Error(typeof data.error === 'string' ? data.error : `Error ${response.status}`)
+  }
   return data
 }
 

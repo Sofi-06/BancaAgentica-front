@@ -20,7 +20,7 @@ npm install
 npm run dev
 ```
 
-Abre http://127.0.0.1:5173. Entra sola con la cuenta de la demo, `demo@fincrew.app`. Los movimientos son simulados. Esta conexión no mueve dinero real.
+Abre http://127.0.0.1:5173 e inicia sesión con `demo@fincrew.app` / `Demo1234`, o crea una cuenta. Los datos financieros son simulados y compartidos entre las cuentas. La recuperación de contraseña requiere configurar SMTP en el backend. Esta conexión no mueve dinero real.
 
 ## Inicio
 

@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { NavLink } from 'react-router-dom'
-import { ArrowRight, Bot, ChartNoAxesColumnIncreasing, CheckSquare2, ChevronDown, House, Menu, PieChart, Settings2, Sparkles, Store, X } from 'lucide-react'
+import { ArrowRight, Bot, ChartNoAxesColumnIncreasing, CheckSquare2, ChevronDown, House, LogOut, Menu, PieChart, Settings2, Sparkles, Store, X } from 'lucide-react'
+import ProfileAvatar from '../ProfileAvatar.jsx'
 import './Navbar.css'
 
 const links = [
@@ -10,11 +11,28 @@ const links = [
   { to: '/presupuesto', label: 'Presupuesto', icon: PieChart },
   { to: '/categorizar', label: 'Categorizar', icon: Store },
   { to: '/actividad', label: 'Actividad', icon: ChartNoAxesColumnIncreasing },
-  { to: '/configuracion', label: 'Configuración', icon: Settings2 },
 ]
 
-export default function Navbar({ pendingCount }) {
+export default function Navbar({ pendingCount, user, onLogout }) {
   const [open, setOpen] = useState(false)
+  const [profileOpen, setProfileOpen] = useState(false)
+  const profileRef = useRef(null)
+
+  useEffect(() => {
+    if (!profileOpen) return
+    const closeOutside = (event) => {
+      if (!profileRef.current?.contains(event.target)) setProfileOpen(false)
+    }
+    const closeEscape = (event) => {
+      if (event.key === 'Escape') setProfileOpen(false)
+    }
+    document.addEventListener('pointerdown', closeOutside)
+    document.addEventListener('keydown', closeEscape)
+    return () => {
+      document.removeEventListener('pointerdown', closeOutside)
+      document.removeEventListener('keydown', closeEscape)
+    }
+  }, [profileOpen])
   return (
     <>
       <div className="mobile-nav">
@@ -33,7 +51,13 @@ export default function Navbar({ pendingCount }) {
         </nav>
         <div className="sidebar__bottom">
           <div className="sidebar__promo"><Sparkles size={18} fill="currentColor" aria-hidden="true" /><h2>Tu equipo financiero con IA</h2><p>Automatiza, ahorra y toma el control.</p><NavLink to="/agentes" onClick={() => setOpen(false)}>Conocer más <ArrowRight size={17} /></NavLink></div>
-          <NavLink to="/configuracion" className="sidebar__profile" onClick={() => setOpen(false)}><img className="sidebar__avatar" src="/images/sofia-avatar.png" alt="" /><span>Sofía R.</span><ChevronDown size={20} aria-hidden="true" /></NavLink>
+          <div className="sidebar__profile-wrap" ref={profileRef}>
+            <button type="button" className="sidebar__profile" aria-expanded={profileOpen} aria-controls="sidebar-profile-menu" onClick={() => setProfileOpen(!profileOpen)}><ProfileAvatar className="sidebar__avatar" avatarUrl={user.avatarUrl} /><span>{user.name}</span><ChevronDown size={20} className={profileOpen ? 'sidebar__chevron--open' : ''} aria-hidden="true" /></button>
+            {profileOpen && <div className="sidebar__profile-menu" id="sidebar-profile-menu">
+              <NavLink to="/configuracion" onClick={() => { setProfileOpen(false); setOpen(false) }}><Settings2 size={18} /> Configuración</NavLink>
+              <button type="button" onClick={() => { setProfileOpen(false); setOpen(false); onLogout() }}><LogOut size={18} /> Cerrar sesión</button>
+            </div>}
+          </div>
         </div>
       </aside>
     </>

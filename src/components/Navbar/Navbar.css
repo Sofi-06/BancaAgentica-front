@@ -132,18 +132,65 @@
 .sidebar__promo a:hover {
   background: #3b3c39;
 }
+.sidebar__profile-wrap {
+  position: relative;
+  margin: 31px 3px 0;
+}
 .sidebar__profile {
   display: flex;
   align-items: center;
   gap: 11px;
-  margin: 31px 3px 0;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: #151719;
   font-weight: 700;
-  text-decoration: none;
+  text-align: left;
+  cursor: pointer;
 }
+.sidebar__profile span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sidebar__profile svg {
   margin-left: auto;
+  flex: 0 0 auto;
+  transition: transform .18s;
 }
+.sidebar__profile .sidebar__chevron--open { transform: rotate(180deg); }
+.sidebar__profile-menu {
+  position: absolute;
+  z-index: 3;
+  right: 0;
+  bottom: calc(100% + 12px);
+  width: 100%;
+  display: grid;
+  gap: 3px;
+  padding: 7px;
+  border: 1px solid #dfe6dd;
+  border-radius: 17px;
+  background: #fffdfa;
+  box-shadow: 0 12px 30px #142d1d20;
+}
+.sidebar__profile-menu a,
+.sidebar__profile-menu button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 42px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: #203b2b;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  text-align: left;
+  cursor: pointer;
+}
+.sidebar__profile-menu a:hover,
+.sidebar__profile-menu button:hover { background: #edf3ed; }
 .sidebar__avatar {
   width: 48px;
   height: 48px;
@@ -171,7 +218,7 @@
   .sidebar__link {
     min-height: 52px;
   }
-  .sidebar__profile {
+  .sidebar__profile-wrap {
     margin-top: 16px;
   }
 }
